@@ -1,0 +1,11 @@
+fastapi 
+uvicorn 
+pandas 
+matplotlib 
+seaborn 
+python-multipart 
+openpyxl
+aiofiles
+Jinja2
+reportlab
+pillow

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analytics Dashboard - {{ task_id }}</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid #ddd;
+      overflow: hidden;
+    }
+
+    .header {
+      background: #333;
+      color: white;
+      padding: 25px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .header h1 {
+      font-size: 2em;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .header .task-id {
+      font-size: 0.9em;
+      font-family: 'Courier New', monospace;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 12px;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .content {
+      padding: 30px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+    }
+
+    .loading p {
+      font-size: 1.1em;
+      margin-bottom: 15px;
+    }
+
+    .loading code {
+      background: #f0f0f0;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      color: #333;
+      border: 1px solid #ddd;
+    }
+
+    .summary-section {
+      background: #fafafa;
+      border: 1px solid #ddd;
+      padding: 25px;
+      margin-bottom: 25px;
+    }
+
+    .summary-section h2 {
+      color: #333;
+      font-size: 1.5em;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #333;
+      padding-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-left: 3px solid #333;
+    }
+
+    .stat-card h3 {
+      color: #666;
+      font-size: 0.9em;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .stat-card .value {
+      font-size: 2em;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .data-tables {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .data-table {
+      background: white;
+      border: 1px solid #ddd;
+      overflow: hidden;
+    }
+
+    .data-table h3 {
+      background: #333;
+      color: white;
+      padding: 12px 18px;
+      margin: 0;
+      font-size: 1.1em;
+      font-weight: 600;
+    }
+
+    .data-table pre {
+      padding: 18px;
+      margin: 0;
+      overflow-x: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+      line-height: 1.6;
+      background: #fafafa;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .charts-section {
+      margin-top: 25px;
+    }
+
+    .charts-section h2 {
+      color: #333;
+      font-size: 1.5em;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #333;
+      padding-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .chart-container {
+      background: white;
+      border: 1px solid #ddd;
+      padding: 25px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .chart-container h3 {
+      color: #333;
+      font-size: 1.3em;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .chart-container img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #ddd;
+    }
+
+    .download-section {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 25px;
+      border-top: 1px solid #ddd;
+    }
+
+    .btn-download {
+      background: #333;
+      color: white;
+      padding: 12px 30px;
+      font-size: 1em;
+      font-weight: 500;
+      border: 1px solid #333;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-download:hover {
+      background: #555;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 15px;
+      color: #333;
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 1px solid #333;
+    }
+
+    .back-link:hover {
+      border-bottom-color: #666;
+    }
+
+    .no-data-message {
+      padding: 20px;
+      text-align: center;
+      color: #666;
+      font-style: italic;
+      background: #f9f9f9;
+      border: 1px dashed #ccc;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 1.5em;
+      }
+
+      .content {
+        padding: 20px;
+      }
+
+      .stats-grid,
+      .data-tables {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Analytics Dashboard</h1>
+      <div class="task-id">Task ID: {{ task_id }}</div>
+    </div>
+
+    <div class="content">
+      {% if not ready %}
+        <div class="loading">
+          <h2>Processing...</h2>
+          <p>Report is being generated. Please wait...</p>
+          <p>Check status at: <code>/api/v1/analyses/{{ task_id }}/status</code></p>
+          <a href="/" class="back-link">← Back to Dashboard</a>
+        </div>
+      {% else %}
+        <div class="summary-section">
+          <h2>Dataset Summary</h2>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <h3>Total Rows</h3>
+              <div class="value">{{ summary.count }}</div>
+            </div>
+            <div class="stat-card">
+              <h3>Total Columns</h3>
+              <div class="value">{{ summary.columns | length }}</div>
+            </div>
+            <div class="stat-card">
+              <h3>Numeric Columns</h3>
+              <div class="value">{{ (summary.mean | length) if summary.mean else 0 }}</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px;">
+            <p style="margin-bottom: 10px;"><strong>Column Names:</strong></p>
+            <p style="color: #666; word-wrap: break-word;">{{ summary.columns | join(', ') }}</p>
+          </div>
+        </div>
+
+        <div class="data-tables">
+          <div class="data-table">
+            <h3>Mean Values</h3>
+            {% if mean_json %}
+            <pre>{{ mean_json }}</pre>
+            {% else %}
+            <div class="no-data-message">Data is not suitable for calculating mean values</div>
+            {% endif %}
+          </div>
+
+          <div class="data-table">
+            <h3>Median Values</h3>
+            {% if median_json %}
+            <pre>{{ median_json }}</pre>
+            {% else %}
+            <div class="no-data-message">Data is not suitable for calculating median values</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="charts-section">
+          <h2>Visualizations</h2>
+          
+          <div class="chart-container">
+            <h3>Histogram Analysis</h3>
+            {% if hist_url %}
+            <img src="{{ hist_url }}" alt="Histogram" />
+            {% else %}
+            <div class="no-data-message">Data is not suitable for calculating histogram</div>
+            {% endif %}
+          </div>
+
+          <div class="chart-container">
+            <h3>Correlation Matrix</h3>
+            {% if corr_url %}
+            <img src="{{ corr_url }}" alt="Correlation Matrix" />
+            {% else %}
+            <div class="no-data-message">Data is not suitable for calculating correlation matrix</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="download-section">
+          <a href="/api/v1/analyses/{{ task_id }}/pdf" class="btn-download" download>
+            Download PDF Report
+          </a>
+          <br>
+          <a href="/" class="back-link">← Back to Dashboard</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
